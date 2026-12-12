@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/styles/global.css"
+        ],
+        "createdAt": "2026-12-12T19:08:17.676Z",
+        "reason": "Hard-stop 50/50 fill used as a one-time karaoke prompter sweep; text resolves to a solid colour, no visible blend"
+      }
+    ]
+  }
+}

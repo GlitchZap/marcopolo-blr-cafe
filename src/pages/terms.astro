@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { business, links, legal } from '../data/site';
+---
+<Base title="Terms and conditions · Marcopolo Cafe Koramangala" description="Terms for using the Marcopolo Cafe Koramangala website and making table enquiries on WhatsApp.">
+  <article class="wrap prose">
+    <h1>Terms and conditions</h1>
+    <p class="muted">Last updated {legal.updated}</p>
+    {!legal.reviewed && <p class="draft"><strong>Draft.</strong> These terms are awaiting review by the cafe owner and a legal adviser. Items marked [to confirm] need their input.</p>}
+
+    <h2>About this website</h2>
+    <p>This website gives information about {business.name}. We try to keep it accurate, but opening hours, karaoke timings, the menu and prices can change at short notice. Please call <a href={links.tel}>{business.phone.display}</a> to confirm before you visit.</p>
+
+    <h2>Table enquiries</h2>
+    <p>Sending us a message through WhatsApp, by phone or any other way is an enquiry, not a confirmed reservation. A reservation is confirmed only when we confirm it in reply. We may be unable to offer the date, time or table size you ask for.</p>
+    <p>[To confirm: how long a table is held after the booked time, cancellation and no-show expectations, and any group or event booking terms.]</p>
+
+    <h2>Karaoke</h2>
+    <p>Karaoke depends on the evening and may not run every night or at the same time. Please check with us on the day. [To confirm: any house rules for karaoke.]</p>
+
+    <h2>Ratings shown on this website</h2>
+    <p>Any rating shown here comes from the third-party platform named next to it, as it stood on the date shown. We do not control those ratings.</p>
+
+    <h2>Third-party services</h2>
+    <p>Booking messages open in WhatsApp, and maps and directions are provided by Google Maps. Their own terms and privacy policies apply when you use them.</p>
+
+    <h2>Content</h2>
+    <p>The text, photographs and design of this website may not be copied for commercial use without our permission. [To confirm: ownership of the website design and photographs under the cafe's agreements.]</p>
+
+    <h2>Liability</h2>
+    <p>The website is provided as it is. To the extent the law allows, we are not responsible for losses arising from relying on information on it that has since changed.</p>
+
+    <h2>Governing law</h2>
+    <p>These terms are governed by the laws of India. [To confirm: jurisdiction, for example the courts of Bengaluru, Karnataka.]</p>
+
+    <h2>Contact</h2>
+    <p>{business.name}, {business.address.street}, {business.address.locality}, {business.address.city} {business.address.postalCode}. Phone <a href={links.tel}>{business.phone.display}</a>.</p>
+  </article>
+</Base>

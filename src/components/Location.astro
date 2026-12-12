@@ -1,0 +1,84 @@
+---
+import { Navigation, Phone, MapPin } from '@lucide/astro';
+import { business, links, hours, karaoke } from '../data/site';
+---
+<section id="location" class="section" aria-labelledby="loc-title">
+  <div class="wrap">
+    <div class="kicker"><span class="disc" aria-hidden="true"></span><span class="label">Location and hours</span></div>
+    <div class="loc-grid">
+      <div class="loc-info">
+        <h2 id="loc-title" class="h2">Find us beside Tipsy Bull.</h2>
+        <address class="loc-addr">
+          <strong>{business.name}</strong><br />
+          {business.address.street},<br />
+          {business.address.locality}, {business.address.city}, {business.address.region} {business.address.postalCode}
+        </address>
+        <div class="loc-ctas">
+          <a class="btn btn-primary" href={links.directions} target="_blank" rel="noopener noreferrer"><Navigation aria-hidden="true" />Get directions</a>
+          <a class="btn btn-ghost" href={links.tel}><Phone aria-hidden="true" />{business.phone.display}</a>
+        </div>
+
+        <div class="loc-hours">
+          <h3 class="label">Opening hours</h3>
+          <table>
+            <tbody>
+              {hours.days.map((d) => (
+                <tr><th scope="row">{d.day}</th><td class:list={{ muted: d.time === 'Closed' }}>{d.time}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          {!hours.verified && <p class="loc-note muted">As listed on {hours.source}, checked {hours.checked}. Please call ahead to confirm, especially on holidays.</p>}
+          <p class="loc-karaoke"><strong>Karaoke:</strong> {karaoke.when.toLowerCase()}{karaoke.timeVerified ? `, from ${karaoke.provisionalStart}` : `, usually from around ${karaoke.provisionalStart}`}.</p>
+        </div>
+      </div>
+
+      <div class="loc-map" id="loc-map">
+        <div class="loc-map-facade night">
+          <MapPin class="loc-pin" aria-hidden="true" />
+          <p class="h3">43, 4th B Cross Rd<br />Koramangala 5th Block</p>
+          <p class="muted">The map is provided by Google. Loading it shares your IP address and device details with Google.</p>
+          <button type="button" class="btn btn-ghost" data-load-map>Load the map</button>
+          <a class="link" href={links.maps} target="_blank" rel="noopener noreferrer">Open in Google Maps instead</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ src: links.mapEmbed }}>
+  document.querySelector('[data-load-map]')?.addEventListener('click', () => {
+    const frame = document.createElement('iframe');
+    frame.src = src;
+    frame.title = 'Map showing Marcopolo Cafe Koramangala';
+    frame.loading = 'lazy';
+    frame.referrerPolicy = 'no-referrer-when-downgrade';
+    const box = document.getElementById('loc-map');
+    box.replaceChildren(frame);
+    frame.focus();
+  });
+</script>
+
+<style>
+  .loc-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 3rem; }
+  .loc-info { grid-column: 1 / span 6; display: grid; gap: 2rem; align-content: start; }
+  .loc-addr { font-style: normal; font-size: 1.125rem; line-height: 1.55; }
+  .loc-ctas { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .loc-hours h3 { margin-bottom: 0.75rem; }
+  table { width: 100%; max-width: 26rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding-block: 0.55rem; border-bottom: 1px solid var(--rule); font-weight: 400; }
+  th { font-weight: 600; }
+  td { text-align: right; }
+  .loc-note { margin-top: 0.85rem; font-size: var(--t-small); max-width: 44ch; }
+  .loc-karaoke { margin-top: 1rem; }
+  .loc-map { grid-column: 8 / -1; align-self: start; position: sticky; top: calc(var(--header) + 1.5rem); height: 30rem; background: var(--paper-2); }
+  .loc-map-facade { height: 100%; display: grid; gap: 1rem; align-content: end; justify-items: start; padding: clamp(1.5rem, 3vw, 2.25rem); }
+  .loc-map-facade :global(.loc-pin) { width: 2rem; height: 2rem; color: var(--red-night); margin-bottom: auto; }
+  .loc-map-facade p.muted { font-size: var(--t-small); max-width: 36ch; }
+  .loc-map-facade .link { font-size: var(--t-small); text-decoration-color: var(--rule-night); }
+  .loc-map :global(iframe) { display: block; width: 100%; height: 100%; border: 0; }
+  @media (max-width: 960px) {
+    .loc-info, .loc-map { grid-column: 1 / -1; }
+    .loc-map { position: static; height: 24rem; }
+  }
+  @media (max-width: 520px) { .loc-ctas .btn { flex: 1 1 100%; } }
+</style>

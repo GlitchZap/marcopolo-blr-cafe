@@ -1,0 +1,43 @@
+---
+import Photo from './Photo.astro';
+import { shots } from '../data/site';
+---
+<section id="experience" class="section" aria-labelledby="exp-title">
+  <div class="wrap">
+    <div class="kicker"><span class="disc" aria-hidden="true"></span><span class="label">The place</span></div>
+    <div class="exp-grid">
+      <h2 id="exp-title" class="h2 exp-title">Café by day. <span class="accent">Karaoke room by night.</span></h2>
+      <div class="exp-copy">
+        <div>
+          <h3 class="h3">Daytime</h3>
+          <p>Doors open late morning for lunch and coffee. The kitchen serves both veg and non-veg, and the tables work as well for two as for a group.</p>
+        </div>
+        <div>
+          <h3 class="h3">Evenings</h3>
+          <p>Evenings are for karaoke. There is a karaoke station in the room and anyone at a table can take a turn. The room has also hosted stand-up comedy nights.</p>
+        </div>
+      </div>
+      <div class="exp-photo-a"><Photo shot={shots.interior} /></div>
+      <div class="exp-photo-b"><Photo shot={shots.food} /></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .exp-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: clamp(2.5rem, 5vw, 4rem); }
+  .exp-title { grid-column: 1 / span 9; }
+  .exp-copy { grid-column: 1 / span 4; display: grid; gap: 2.25rem; align-content: start; }
+  .exp-copy h3 { margin-bottom: 0.6rem; }
+  .exp-copy p { max-width: 38ch; color: var(--muted); }
+  .exp-photo-a { grid-column: 5 / span 8; }
+  .exp-photo-b { grid-column: 9 / span 4; grid-row: 3; margin-top: calc(-1 * clamp(4rem, 10vw, 9rem)); position: relative; outline: clamp(0.5rem, 1.2vw, 1rem) solid var(--paper); }
+  @media (max-width: 900px) {
+    .exp-title, .exp-copy, .exp-photo-a { grid-column: 1 / -1; }
+    .exp-copy { grid-template-columns: 1fr 1fr; gap: var(--gutter); }
+    .exp-photo-b { grid-column: 6 / -1; }
+  }
+  @media (max-width: 560px) {
+    .exp-copy { grid-template-columns: 1fr; }
+    .exp-photo-b { grid-column: 4 / -1; }
+  }
+</style>

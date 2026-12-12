@@ -1,0 +1,67 @@
+---
+import { MessageCircle, Star, MapPin, Phone, ArrowDown } from '@lucide/astro';
+import Photo from './Photo.astro';
+import { business, links, rating, shots, waLink } from '../data/site';
+import { buildEnquiry } from '../lib/whatsapp';
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <h1 id="hero-title" class="hero-h1">
+      <span class="label hero-eyebrow"><span class="disc" aria-hidden="true"></span>Marcopolo Cafe · Karaoke café in Koramangala 5th Block</span>
+      <span class="display hero-lines">
+        <span class="lyric" style="--i:0">Eat well.</span><br />
+        <span class="lyric" style="--i:1">Then take</span><br />
+        <span class="lyric hero-red" style="--i:2">the mic.</span>
+      </span>
+    </h1>
+
+    <div class="hero-body">
+      <p class="lead">A café and restaurant on 4th B Cross, Koramangala 5th Block. Come for lunch or coffee, stay for dinner, and sing when the karaoke starts in the evening.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href={waLink(buildEnquiry({}))} target="_blank" rel="noopener noreferrer">
+          <MessageCircle aria-hidden="true" />Book a table on WhatsApp
+        </a>
+        <a class="link" href="#karaoke">How karaoke works<ArrowDown aria-hidden="true" /></a>
+      </div>
+      <ul class="hero-meta">
+        {rating.show && (
+          <li>
+            <Star aria-hidden="true" />
+            <a href={links.maps} target="_blank" rel="noopener noreferrer"><strong>{rating.value}</strong> on {rating.source} from {rating.count} reviews</a>
+            <span class="muted">({rating.checked.slice(3)})</span>
+          </li>
+        )}
+        <li><MapPin aria-hidden="true" /><span>{business.address.landmark}, 4th B Cross Rd</span></li>
+        <li><Phone aria-hidden="true" /><a href={links.tel}>{business.phone.display}</a></li>
+      </ul>
+    </div>
+
+    <div class="hero-photo"><Photo shot={shots.hero} eager /></div>
+  </div>
+</section>
+
+<style>
+  .hero-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(1rem, 3vw, 2rem); }
+  .hero-h1 { grid-column: 1 / span 8; font-weight: inherit; }
+  .hero-eyebrow { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); color: var(--muted); }
+  .hero-lines { display: block; }
+  .hero-red { --sung: var(--red); --unsung: rgb(196 35 24 / 0.18); }
+  .hero-body { grid-column: 1 / span 6; margin-top: clamp(2rem, 4vw, 3rem); display: grid; gap: 2rem; }
+  .hero-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+  .hero-meta { display: grid; gap: 0.6rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); font-size: 0.9375rem; }
+  .hero-meta li { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+  .hero-meta svg { width: 1.05rem; height: 1.05rem; color: var(--red); flex: none; }
+  .hero-meta a { text-decoration-color: var(--rule); }
+  .hero-photo { grid-column: 9 / -1; grid-row: 1 / span 2; align-self: start; margin-top: 0.4rem; }
+
+  @media (max-width: 1024px) {
+    .hero-h1 { grid-column: 1 / -1; }
+    .hero-body { grid-column: 1 / span 7; }
+    .hero-photo { grid-column: 8 / -1; grid-row: 2; align-self: start; margin-top: clamp(2rem, 4vw, 3rem); }
+  }
+  @media (max-width: 760px) {
+    .hero-body, .hero-photo { grid-column: 1 / -1; grid-row: auto; }
+    .hero-ctas .btn { flex: 1 1 100%; }
+    .hero-photo :global(.photo) { aspect-ratio: 5 / 4 !important; }
+  }
+</style>

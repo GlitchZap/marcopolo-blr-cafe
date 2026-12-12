@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { business, links, legal } from '../data/site';
+---
+<Base title="Privacy policy · Marcopolo Cafe Koramangala" description="How the Marcopolo Cafe Koramangala website handles personal information, WhatsApp enquiries and Google Maps.">
+  <article class="wrap prose">
+    <h1>Privacy policy</h1>
+    <p class="muted">Last updated {legal.updated}</p>
+    {!legal.reviewed && <p class="draft"><strong>Draft.</strong> This policy is awaiting review by the cafe owner and a legal adviser. Items marked [to confirm] need their input.</p>}
+
+    <h2>Who we are</h2>
+    <p>This website belongs to {business.name}, {business.address.street}, {business.address.locality}, {business.address.city} {business.address.postalCode}. You can reach us on <a href={links.tel}>{business.phone.display}</a>. [To confirm: the legal name of the business that operates the cafe.]</p>
+
+    <h2>What this website collects</h2>
+    <p>Very little. The website has no accounts, no newsletter, no analytics and no advertising, and it does not set cookies. Fonts and images are served from the website itself, not from third parties.</p>
+
+    <h2>Booking enquiries on WhatsApp</h2>
+    <p>The booking form works entirely in your browser. What you type (date, time, number of guests, notes) is placed into a draft WhatsApp message. The website does not store it or send it to us.</p>
+    <p>When you choose "Continue in WhatsApp", you leave this website and WhatsApp's own privacy policy applies. If you send the message, we receive your WhatsApp name, phone number and message. We use them only to reply to your enquiry and to manage your reservation. [To confirm: how long the cafe keeps WhatsApp messages and booking details.]</p>
+
+    <h2>Phone calls</h2>
+    <p>If you call us, we see your phone number and use it only to deal with your call or booking.</p>
+
+    <h2>Google Maps</h2>
+    <p>The map on our location section stays switched off until you choose "Load the map". Once loaded, Google receives your IP address and device information and may set its own cookies, under Google's privacy policy. The "Get directions" and "Open in Google Maps" links take you to Google Maps directly.</p>
+
+    <h2>Hosting</h2>
+    <p>Like most websites, our hosting provider may keep short-term technical logs (such as IP address, browser type and pages requested) to keep the site secure and working. [To confirm at launch: the hosting provider and how long its logs are kept.]</p>
+
+    <h2>Your choices and rights</h2>
+    <p>You can ask us to show, correct or delete personal information you have sent us, for example a WhatsApp enquiry. Call <a href={links.tel}>{business.phone.display}</a> and we will deal with your request. Indian data protection law, including the Digital Personal Data Protection Act, 2023, may give you further rights.</p>
+
+    <h2>Changes</h2>
+    <p>If the website starts collecting anything new (for example, if analytics are added), we will update this page and the date above first.</p>
+  </article>
+</Base>

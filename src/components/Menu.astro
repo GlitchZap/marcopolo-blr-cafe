@@ -1,0 +1,102 @@
+---
+import { MessageCircle, Phone } from '@lucide/astro';
+import { menu, menuNote } from '../data/menu';
+const hasDiet = menu.some((c) => c.items.some((it) => it.diet));
+import { links, wa, waLink, business } from '../data/site';
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+---
+<section id="menu" class="section" aria-labelledby="menu-title">
+  <div class="wrap">
+    <div class="kicker"><span class="disc" aria-hidden="true"></span><span class="label">Menu</span></div>
+
+    {menu.length === 0 ? (
+      <div class="m-pending">
+        <h2 id="menu-title" class="h2">The menu is on its way to this page.</h2>
+        <div class="m-pending-body">
+          <p class="lead">We are putting the current menu online, with prices and veg and non-veg marked on every dish. Until then, ask us for it on WhatsApp and we can send it across.</p>
+          <div class="m-ctas">
+            <a class="btn btn-primary" href={waLink(wa.menuRequest)} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" />Ask for the menu</a>
+            <a class="btn btn-ghost" href={links.tel}><Phone aria-hidden="true" />{business.phone.display}</a>
+          </div>
+        </div>
+      </div>
+    ) : (
+      <>
+        <h2 id="menu-title" class="h2 m-title">The menu</h2>
+        <nav class="m-cats" aria-label="Menu categories">
+          <ul>{menu.map((c) => <li><a href={`#menu-${slug(c.name)}`}>{c.name}</a></li>)}</ul>
+        </nav>
+        {hasDiet && <div class="m-legend muted"><span class="diet veg" aria-hidden="true"></span>Vegetarian <span class="diet nonveg" aria-hidden="true"></span>Non-vegetarian</div>}
+        <p class="muted m-fine">{menuNote}</p>
+        {menu.map((c, idx) => (
+          <section id={`menu-${slug(c.name)}`} class="m-cat" aria-labelledby={`menu-${slug(c.name)}-h`}>
+           <details open={idx === 0}>
+            <summary><h3 id={`menu-${slug(c.name)}-h`} class="h3">{c.name}</h3><span class="muted m-count">{c.items.length} items</span></summary>
+            {c.note && <p class="muted m-note">{c.note}</p>}
+            <ul class="m-items">
+              {c.items.map((i) => (
+                <li class="m-item">
+                  <span class="m-name">
+                    {i.diet && <span class:list={['diet', i.diet]} role="img" aria-label={i.diet === 'veg' ? 'Vegetarian' : 'Non-vegetarian'}></span>}
+                    {i.name}
+                  </span>
+                  {i.price != null && <span class="m-price">{typeof i.price === 'number' ? inr(i.price) : `₹${i.price}`}</span>}
+                  {i.description && <p class="m-desc muted">{i.description}</p>}
+                </li>
+              ))}
+            </ul>
+           </details>
+          </section>
+        ))}
+      </>
+    )}
+  </div>
+</section>
+
+<script>
+  // Category links open their (collapsed) section before the browser scrolls to it.
+  document.querySelectorAll<HTMLAnchorElement>('.m-cats a').forEach((a) =>
+    a.addEventListener('click', () => {
+      const d = document.querySelector<HTMLDetailsElement>(`${a.hash} details`);
+      if (d) d.open = true;
+    }),
+  );
+</script>
+
+<style>
+  .m-fine { font-size: var(--t-small); margin-top: 1rem; }
+  .m-cat summary { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; cursor: pointer; list-style: none; padding-block: 0.5rem; border-bottom: 1px solid var(--rule); }
+  .m-cat summary::-webkit-details-marker { display: none; }
+  .m-cat summary::after { content: '+'; font-weight: 700; font-size: 1.5rem; line-height: 1; }
+  .m-cat details[open] summary::after { content: '–'; }
+  .m-count { font-size: var(--t-small); margin-left: auto; }
+  .m-pending { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 2rem; }
+  .m-pending h2 { grid-column: 1 / span 7; }
+  .m-pending-body { grid-column: 8 / -1; align-self: end; display: grid; gap: 1.75rem; }
+  .m-pending .lead { color: var(--muted); }
+  .m-ctas { display: flex; flex-wrap: wrap; gap: 1rem; }
+  @media (max-width: 900px) { .m-pending h2, .m-pending-body { grid-column: 1 / -1; } }
+  @media (max-width: 640px) { .m-ctas .btn { flex: 1 1 100%; } }
+
+  /* Full menu (renders once src/data/menu.ts has categories) */
+  .m-title { margin-bottom: 2rem; }
+  .m-cats { position: sticky; top: var(--header); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; }
+  .m-cats::-webkit-scrollbar { display: none; }
+  .m-cats ul { display: flex; gap: 1.75rem; padding-block: 0.9rem; white-space: nowrap; }
+  .m-cats a { font-weight: 600; text-decoration: none; }
+  .m-legend { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: var(--t-small); margin-block: 1.25rem 0; }
+  .m-legend .diet + * { margin-right: 1rem; }
+  .m-cat { padding-top: clamp(2.5rem, 5vw, 3.5rem); scroll-margin-top: calc(var(--header) + 3.5rem); }
+  .m-note { margin-top: 0.35rem; }
+  .m-items { margin-top: 1.25rem; columns: 2 22rem; column-gap: var(--gutter); }
+  .m-item { break-inside: avoid; display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1rem; padding-block: 1rem; border-top: 1px solid var(--rule); }
+  .m-name { display: inline-flex; align-items: baseline; gap: 0.55rem; font-weight: 650; }
+  .m-price { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .m-desc { grid-column: 1 / -1; font-size: 0.9375rem; max-width: 52ch; }
+  /* FSSAI-style marks: green square + dot for veg, brown square + dot for non-veg */
+  .diet { position: relative; width: 0.8rem; height: 0.8rem; border: 1.5px solid; flex: none; display: inline-block; top: 0.05rem; }
+  .diet::after { content: ''; position: absolute; inset: 0.15rem; border-radius: 50%; background: currentColor; }
+  .diet.veg { color: #1e7a34; }
+  .diet.nonveg { color: #7a3b1e; }
+</style>

@@ -1,0 +1,79 @@
+---
+import { MessageCircle, Phone } from '@lucide/astro';
+import { nav, business, links, social, waLink } from '../data/site';
+import { buildEnquiry } from '../lib/whatsapp';
+const year = new Date().getFullYear();
+---
+<footer class="ftr night">
+  <div class="wrap">
+    <p class="ftr-mark" aria-hidden="true">Marcopolo</p>
+    <div class="ftr-grid">
+      <div>
+        <h2 class="label muted">Visit</h2>
+        <address>
+          {business.address.street},<br />
+          {business.address.locality}, {business.address.city} {business.address.postalCode}<br />
+          <span class="muted">{business.address.landmark}</span>
+        </address>
+        <a class="link" href={links.directions} target="_blank" rel="noopener noreferrer">Get directions<span class="sr-only"> (opens Google Maps)</span></a>
+      </div>
+      <div>
+        <h2 class="label muted">Contact</h2>
+        <ul>
+          <li><a class="link" href={links.tel}>{business.phone.display}</a></li>
+          <li><a class="link" href={waLink(buildEnquiry({}))} target="_blank" rel="noopener noreferrer">WhatsApp<span class="sr-only"> (opens WhatsApp)</span></a></li>
+          {social.instagram.verified && <li><a class="link" href={social.instagram.url} target="_blank" rel="noopener noreferrer">Instagram {social.instagram.handle}</a></li>}
+        </ul>
+      </div>
+      <nav aria-label="Footer">
+        <h2 class="label muted">Explore</h2>
+        <ul>{nav.map((n) => <li><a class="link" href={n.href}>{n.label}</a></li>)}</ul>
+      </nav>
+      <div>
+        <h2 class="label muted">Information</h2>
+        <ul>
+          <li><a class="link" href="/privacy">Privacy policy</a></li>
+          <li><a class="link" href="/terms">Terms and conditions</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ftr-base muted">
+      <p>&copy; {year} {business.name}</p>
+      <p>Hours and karaoke timings can change. Please call ahead.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="mbar night" role="region" aria-label="Quick contact">
+  <a href={waLink(buildEnquiry({}))} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" />Book on WhatsApp</a>
+  <a href={links.tel}><Phone aria-hidden="true" />Call</a>
+</div>
+
+<style>
+  .ftr { padding-block: clamp(3.5rem, 8vw, 6rem) 2rem; }
+  .ftr-mark {
+    font-stretch: 62%; font-weight: 900; line-height: 0.8; letter-spacing: -0.01em;
+    font-size: clamp(5rem, 22vw, 21rem); color: var(--red-night);
+    margin-bottom: clamp(2.5rem, 6vw, 4.5rem); margin-left: -0.04em;
+  }
+  .ftr-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; padding-top: 2rem; border-top: 1px solid var(--rule-night); }
+  .ftr-grid h2 { margin-bottom: 1rem; }
+  .ftr-grid address { font-style: normal; margin-bottom: 0.75rem; }
+  .ftr-grid li + li { margin-top: 0.4rem; }
+  .ftr-grid .link { text-decoration-color: var(--rule-night); }
+  .ftr-base { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule-night); font-size: var(--t-small); }
+  @media (max-width: 900px) { .ftr-grid { grid-template-columns: 1fr 1fr; row-gap: 2.5rem; } }
+  @media (max-width: 480px) { .ftr-grid { grid-template-columns: 1fr; } }
+
+  .mbar { display: none; }
+  @media (max-width: 760px) {
+    .mbar {
+      position: fixed; inset: auto 0 0 0; z-index: 40; display: grid; grid-template-columns: 1fr auto;
+      border-top: 1px solid var(--rule-night); padding-bottom: env(safe-area-inset-bottom);
+    }
+    .mbar a { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.5rem; padding-inline: 1.25rem; font-weight: 650; text-decoration: none; }
+    .mbar a:first-child { background: var(--red); }
+    .mbar svg { width: 1.2rem; height: 1.2rem; }
+    .ftr { padding-bottom: calc(2rem + 3.5rem + env(safe-area-inset-bottom)); }
+  }
+</style>

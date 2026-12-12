@@ -1,0 +1,46 @@
+---
+import type { Shot } from '../data/site';
+
+interface Props { shot: Shot; class?: string; eager?: boolean }
+const { shot, class: cls, eager = false } = Astro.props;
+const [w, h] = shot.ratio.split('/').map(Number);
+// Minimum export size per ratio, long edge 2000px.
+const px = w >= h ? `${2000} × ${Math.round((2000 * h) / w)}` : `${Math.round((2000 * w) / h)} × ${2000}`;
+---
+{shot.src ? (
+  <img
+    class:list={['photo', cls]}
+    src={shot.src}
+    alt={shot.alt}
+    width={w * 400}
+    height={h * 400}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    decoding="async"
+    style={`aspect-ratio:${shot.ratio}`}
+  />
+) : (
+  <div class:list={['photo shot', cls]} style={`aspect-ratio:${shot.ratio}`} role="img" aria-label={`Photo placeholder: ${shot.subject}`}>
+    <span class="label"><span class="disc" aria-hidden="true"></span>Photo to come</span>
+    <span class="shot-subject">{shot.subject}</span>
+    <span class="label shot-spec">{shot.ratio.replace('/', ':')} · {px} px</span>
+  </div>
+)}
+
+<style>
+  .photo { width: 100%; object-fit: cover; background: var(--paper-2); }
+  .shot {
+    display: grid; grid-template-rows: auto 1fr auto; align-content: space-between;
+    padding: clamp(1rem, 2.4vw, 1.5rem); color: var(--muted);
+    overflow: hidden; /* stops text height feeding back through aspect-ratio into a wider min-width */
+    outline: 1px solid var(--rule); outline-offset: -0.6rem;
+  }
+  :global(.night) .shot { background: var(--ink-2); color: var(--muted-night); outline-color: var(--rule-night); }
+  .shot-subject {
+    align-self: end; max-width: 16ch; padding-block: 1rem 0.5rem;
+    font-stretch: 75%; font-weight: 700; font-size: clamp(1.25rem, 1rem + 1vw, 1.875rem); line-height: 1.02;
+    color: var(--ink);
+  }
+  :global(.night) .shot-subject { color: var(--paper); }
+  .shot-spec { font-size: 0.6875rem; }
+</style>

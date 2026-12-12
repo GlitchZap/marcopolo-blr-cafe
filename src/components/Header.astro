@@ -1,0 +1,88 @@
+---
+import { Menu, X, Phone } from '@lucide/astro';
+import { nav, business, links } from '../data/site';
+---
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a href="/" class="brand">
+      <img class="logo" src="/logo.png" alt="" width="40" height="40" />
+      <span class="brand-name">Marcopolo</span>{' '}
+      <span class="label brand-sub muted">Koramangala</span><span class="sr-only">, home</span>
+    </a>
+    <nav class="hdr-nav" aria-label="Main">
+      <ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
+    </nav>
+    <a class="btn btn-ghost hdr-cta" href="/#book">Book a table</a>
+    <button class="hdr-burger" type="button" aria-label="Open navigation" aria-haspopup="dialog" aria-controls="mnav">
+      <Menu aria-hidden="true" />
+    </button>
+  </div>
+</header>
+
+<dialog id="mnav" class="mnav night" aria-label="Site navigation">
+  <div class="wrap mnav-top">
+    <span class="brand"><img class="logo" src="/logo.png" alt="" width="40" height="40" /><span class="brand-name">Marcopolo</span></span>
+    <button class="hdr-burger" type="button" aria-label="Close navigation" data-close>
+      <X aria-hidden="true" />
+    </button>
+  </div>
+  <nav class="wrap" aria-label="Mobile">
+    <ul class="mnav-list">
+      <li><a href="/">Home</a></li>
+      {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      <li><a href="/#book" class="accent">Book a table</a></li>
+    </ul>
+  </nav>
+  <div class="wrap mnav-foot">
+    <a class="btn btn-ghost" href={links.tel}><Phone aria-hidden="true" />Call {business.phone.display}</a>
+    <p class="muted">{business.address.landmark}, 4th B Cross Rd, Koramangala 5th Block</p>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('mnav') as HTMLDialogElement;
+  document.querySelector('.hdr-burger[aria-controls="mnav"]')?.addEventListener('click', () => dialog.showModal());
+  dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
+  // Close before the browser follows an in-page link, so the scroll target isn't hidden behind the dialog.
+  dialog.querySelectorAll('a[href^="/"]').forEach((a) => a.addEventListener('click', () => dialog.close()));
+</script>
+
+<style>
+  .hdr {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--paper); border-bottom: 1px solid var(--rule);
+  }
+  .hdr-in { display: flex; align-items: center; gap: 2rem; height: var(--header); }
+  .brand { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; margin-right: auto; }
+  .brand .logo { width: 2.5rem; height: 2.5rem; border-radius: 50%; }
+  .brand-name { font-stretch: 62%; font-weight: 900; font-size: 1.75rem; line-height: 1; letter-spacing: 0.005em; }
+  .brand-sub { margin-left: 0.35rem; padding-left: 0.75rem; border-left: 1px solid var(--rule); }
+  .hdr-nav ul { display: flex; gap: 1.75rem; }
+  .hdr-nav a { font-weight: 550; font-size: 0.9375rem; text-decoration: none; padding-block: 0.5rem; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.25s var(--ease); }
+  .hdr-nav a:hover { background-size: 100% 1px; }
+  .hdr-cta { min-height: 2.5rem; padding: 0.45rem 1rem; font-size: 0.9375rem; }
+  .hdr-burger { display: none; width: 2.75rem; height: 2.75rem; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; margin-right: -0.5rem; }
+  .hdr-burger svg { width: 1.6rem; height: 1.6rem; }
+
+  @media (max-width: 960px) {
+    .hdr-nav, .hdr-cta { display: none; }
+    .hdr-burger { display: grid; }
+  }
+  @media (max-width: 380px) { .brand-sub { display: none; } }
+
+  .mnav {
+    width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; border: 0; padding: 0;
+    display: none; flex-direction: column;
+  }
+  .mnav[open] { display: flex; }
+  .mnav::backdrop { background: var(--ink); }
+  .mnav-top { display: flex; align-items: center; justify-content: space-between; height: var(--header); border-bottom: 1px solid var(--rule-night); }
+  .mnav-list { padding-block: 2rem; }
+  .mnav-list a { display: block; font-stretch: 62%; font-weight: 850; font-size: clamp(2.75rem, 13vw, 4.5rem); line-height: 1.05; text-decoration: none; padding-block: 0.1rem; }
+  .mnav-foot { margin-top: auto; padding-block: 1.5rem 2rem; display: grid; gap: 1rem; border-top: 1px solid var(--rule-night); }
+  .mnav-foot .btn { justify-self: start; }
+  @media (prefers-reduced-motion: no-preference) {
+    .mnav[open] { animation: fade 0.2s var(--ease); }
+    @keyframes fade { from { opacity: 0; } }
+  }
+</style>

@@ -1,0 +1,130 @@
+---
+import { MessageCircle } from '@lucide/astro';
+import { business, links, waLink } from '../data/site';
+import { buildEnquiry } from '../lib/whatsapp';
+const template = buildEnquiry({});
+---
+<section id="book" class="section book" aria-labelledby="book-title">
+  <div class="wrap book-grid">
+    <div class="book-intro">
+      <div class="kicker"><span class="disc" aria-hidden="true"></span><span class="label">Reservations</span></div>
+      <h2 id="book-title" class="h2">Book a table on WhatsApp.</h2>
+      <p class="lead">Pick a date, a time and how many of you are coming. This opens WhatsApp with your message ready, and you can still edit it there before sending.</p>
+      <p class="book-note"><strong>This is an enquiry, not a confirmed booking.</strong> Your table is confirmed once we reply.</p>
+      <p>Prefer to talk? Call <a href={links.tel}>{business.phone.display}</a>.</p>
+    </div>
+
+    <form id="book-form" class="book-form" novalidate>
+      <div class="book-row">
+        <label>
+          <span class="label">Date</span>
+          <input type="date" name="date" />
+        </label>
+        <label>
+          <span class="label">Time</span>
+          <input type="time" name="time" step="900" />
+        </label>
+        <label>
+          <span class="label">Guests</span>
+          <input type="number" name="guests" min="1" max="200" inputmode="numeric" />
+        </label>
+      </div>
+      <label>
+        <span class="label">Anything we should know? <span class="opt">(optional)</span></span>
+        <input type="text" name="notes" maxlength="200" placeholder="A birthday, karaoke, dietary needs…" />
+      </label>
+      <label>
+        <span class="label">Your message</span>
+        <textarea name="message" rows="9" spellcheck="true">{template}</textarea>
+      </label>
+      <p class="book-edited" hidden>
+        You edited the message, so the fields above no longer change it.
+        <button type="button" class="book-reset">Rebuild from fields</button>
+      </p>
+      <a id="book-send" class="btn book-send" href={waLink(template)} target="_blank" rel="noopener noreferrer">
+        <MessageCircle aria-hidden="true" />Continue in WhatsApp
+      </a>
+      <p class="book-privacy">This website does not store or receive anything you type here. It only goes into the WhatsApp message you choose to send.</p>
+    </form>
+  </div>
+</section>
+
+<script>
+  import { buildEnquiry } from '../lib/whatsapp';
+  import { waLink } from '../data/site';
+
+  const form = document.getElementById('book-form') as HTMLFormElement;
+  const msg = form.elements.namedItem('message') as HTMLTextAreaElement;
+  const date = form.elements.namedItem('date') as HTMLInputElement;
+  const send = document.getElementById('book-send') as HTMLAnchorElement;
+  const editedNote = form.querySelector('.book-edited') as HTMLElement;
+  let edited = false;
+
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const t = new Date();
+  date.min = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
+
+  const rebuild = () => {
+    const f = new FormData(form);
+    msg.value = buildEnquiry({
+      date: String(f.get('date') ?? ''),
+      time: String(f.get('time') ?? ''),
+      guests: String(f.get('guests') ?? ''),
+      notes: String(f.get('notes') ?? ''),
+    });
+  };
+  const sync = () => (send.href = waLink(msg.value));
+
+  form.addEventListener('input', (e) => {
+    if (e.target === msg) edited = true;
+    else if (edited) editedNote.hidden = false;
+    else rebuild();
+    sync();
+  });
+  form.querySelector('.book-reset')!.addEventListener('click', () => {
+    edited = false;
+    editedNote.hidden = true;
+    rebuild();
+    sync();
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    send.click();
+  });
+</script>
+
+<style>
+  .book { background: var(--red); color: var(--paper); }
+  .book :focus-visible { outline-color: var(--ink); }
+  .book .kicker { border-color: rgb(243 236 225 / 0.35); }
+  .book .disc { background: var(--paper); }
+  .book-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 3rem; }
+  .book-intro { grid-column: 1 / span 5; display: grid; gap: 1.5rem; align-content: start; }
+  .book-intro .kicker { margin-bottom: 0.5rem; }
+  .book-note { padding-left: 1rem; border-left: 3px solid var(--paper); max-width: 40ch; }
+  .book-form { grid-column: 7 / -1; display: grid; gap: 1.25rem; }
+  .book-row { display: grid; grid-template-columns: 1.3fr 1fr 0.8fr; gap: 1rem; }
+  label { display: grid; gap: 0.5rem; }
+  .opt { text-transform: none; letter-spacing: 0; font-stretch: 100%; font-weight: 400; }
+  input, textarea {
+    width: 100%; min-height: 3rem; padding: 0.7rem 0.85rem;
+    background: var(--paper); color: var(--ink); border: 0; border-radius: 2px;
+    font-size: 1rem; line-height: 1.4;
+  }
+  input::placeholder { color: var(--muted); }
+  textarea { resize: vertical; font-size: 0.9375rem; }
+  .book-edited { font-size: var(--t-small); }
+  .book-reset { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font-weight: 600; }
+  .book-send { justify-self: start; background: var(--ink); border-color: var(--ink); color: var(--paper); min-height: 3.25rem; padding-inline: 1.5rem; }
+  .book-send:hover { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+  .book-privacy { font-size: var(--t-small); max-width: 52ch; }
+
+  @media (max-width: 960px) {
+    .book-intro, .book-form { grid-column: 1 / -1; }
+  }
+  @media (max-width: 520px) {
+    .book-row { grid-template-columns: 1fr 1fr; }
+    .book-row label:first-child { grid-column: 1 / -1; }
+    .book-send { justify-self: stretch; }
+  }
+</style>
