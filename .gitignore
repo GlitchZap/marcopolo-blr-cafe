@@ -3,3 +3,4 @@ dist/
 .astro/
 Sales-Pitch-Script.md
 .impeccable/hook.cache.json
+.claude/
